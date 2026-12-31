@@ -3291,6 +3291,31 @@ vignette = true
     }
 
     #[test]
+    fn series_s_launcher_profile_caps_vram_and_keeps_character_fidelity() {
+        let launcher = include_str!("../../../../packaging/runtime/bin/presets/launcher/Series S.ini");
+        let expected = [
+            ("vram_limit", "80", "graphics", "s:80"),
+            ("texture_quality", "high", "graphics.game", "s:high"),
+            ("texture_streaming_quality", "high", "graphics.game", "s:high"),
+            ("ped_max_texture_quality", "ultra", "graphics.game", "s:ultra"),
+            ("ped_prop_max_texture_quality", "ultra", "graphics.game", "s:ultra"),
+            ("hair_gpu_memory_budget", "high", "graphics.game", "s:high"),
+            ("hair_simulation_quality", "high", "graphics.game", "s:high"),
+            ("fur_display_quality", "high", "graphics.game", "s:high"),
+            ("vehicle_max_texture_quality", "ultra", "graphics.game", "s:ultra"),
+        ];
+        let snapshots = [include_str!("preset_parity/launcher_s.txt"), include_str!("preset_parity/launcher_x.txt")];
+        for (key, value, section, encoded) in expected {
+            let ini_line = format!("{key} = {value}");
+            assert!(launcher.lines().any(|line| line == ini_line), "{ini_line}");
+            let snapshot_line = format!("series-s|{section}|{key}|{encoded}");
+            for snapshot in snapshots {
+                assert!(snapshot.lines().any(|line| line == snapshot_line), "{snapshot_line}");
+            }
+        }
+    }
+
+    #[test]
     fn boot_hint_and_low_memory_off_emit_expected_startup_vars() {
         let rr_override = startup(
             "[graphics]\nrr_raw = true\n[overrides]\nSUSPECT_RR_RAW = '1'\nSUSPECT_RR_RAW_TITLE = 'hooks'\n",
