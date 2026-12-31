@@ -392,6 +392,7 @@ $spec = [ordered]@{
     audio_buffer    = @('default', '^(default|40|80|120|low|medium|high)$', 'default, 40, 80, 120, low, medium or high')
     rt_ultra        = @('off', '^(off|auto|crisp|max|raw|rr)$', 'off, auto, crisp, raw, max or rr')
     rt_gi_ultra     = @('off', '^(on|off)$', 'on or off')
+    host_ray_tracing = @('profile', '^(profile|hardware|off)$', 'profile, hardware or off')
     rt_q3_probes    = @('16', '^(32|16|8)$', '32, 16 or 8')
     rt_experimental = @('off', '^(default|on|off)$', 'off, on or default')
     rt_boot_cycle   = @('off', '^(on|off)$', 'on or off')
@@ -678,6 +679,10 @@ function Apply-LaunchProfileOptions(
     $userKept = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($lk in $launcherValues.Keys) {
         $vals = $launcherValues[$lk]
+        if (-not $IsTool -and $lk -eq 'host_ray_tracing' -and $FromIni.Contains($lk) -and $Opt[$lk] -ne $Spec[$lk][0]) {
+            [void]$userKept.Add($lk)
+            continue
+        }
         if (-not $IsTool -and $lk -notin $profileOwned -and $FromIni.Contains($lk) -and $bundledCount -ge 2 -and $vals.Count -eq $bundledCount -and @($vals | Select-Object -Unique).Count -eq 1) { [void]$userKept.Add($lk) }
     }
     # On a restored automatic profile, preserve any explicit non-default user
@@ -1390,6 +1395,8 @@ if ($opt['nvapi_cvv'] -eq 'on') { $env:SUSPECT_CVV = '1' }
 # RT Ultra: auto (Crisp), crisp, max, raw, rr, or off (leave unset at default 'off' so F10 stays unlocked).
 if ($opt['rt_ultra'] -ne 'off' -and -not $env:SUSPECT_RT_ULTRA) { $env:SUSPECT_RT_ULTRA = $opt['rt_ultra'] }
 if ($opt['rt_gi_ultra'] -eq 'on' -and -not $env:SUSPECT_RT_GI_ULTRA) { $env:SUSPECT_RT_GI_ULTRA = '1' }
+$hostRt = [string]$opt['host_ray_tracing']
+if ($hostRt -in 'hardware', 'off') { $env:SUSPECT_RT = $hostRt }
 $env:SUSPECT_RT_Q3_PROBES = $opt['rt_q3_probes']
 # Experimental RT (Q2+ / full-res Q3): strictly opt-in ('off' by default); explicit 'default' lets rtultra.rs auto-enable on >8 GB NVIDIA and stay OFF on <=8 GB.
 $env:SUSPECT_RT_EXPERIMENTAL = $(if ($SeriesS -and $opt['rt_experimental'] -eq 'default') { 'off' } else { $opt['rt_experimental'] })

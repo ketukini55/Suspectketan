@@ -734,6 +734,43 @@ try {
         }
     }
 
+    Test-Case 'Series S disables host ray tracing by default and the launcher can override it' {
+        $applyHostRt = Get-TestStatement $launch '^\$hostRt = \[string\]\$opt\[''host_ray_tracing''\]'
+        . (Get-TestFunction $launch 'Apply-LaunchProfileOptions')
+        . (Get-TestFunction $launch 'Read-PresetSnapshot')
+        . (Get-TestFunction $launch 'Resolve-PresetFile')
+        foreach ($define in $script:schema) { . $define }
+        $previousHostRt = [Environment]::GetEnvironmentVariable('SUSPECT_RT')
+        try {
+            foreach ($case in @(
+                @('profile', 'Series S', 'off'),
+                @('profile', 'Default', 'profile'),
+                @('hardware', 'Series S', 'hardware'),
+                @('off', 'Default', 'off')
+            )) {
+                $optionsPath = Join-Path $temp 'host-ray-tracing.ini'
+                [IO.File]::WriteAllText($optionsPath, "host_ray_tracing = $($case[0])")
+                $parsed = Read-TestOptions $optionsPath
+                $null = Apply-LaunchProfileOptions $case[1] $Bin $LauncherRoot $false 'explicit' $parsed.Values $spec $parsed.Explicit $false
+                Assert-Equal $case[2] $parsed.Values['host_ray_tracing']
+                [Environment]::SetEnvironmentVariable('SUSPECT_RT', $null)
+                $opt = $parsed.Values
+                . $applyHostRt
+                if ($case[2] -eq 'profile') {
+                    Assert-Equal $null $env:SUSPECT_RT
+                } else {
+                    Assert-Equal $case[2] $env:SUSPECT_RT
+                }
+            }
+            $seriesS = Read-PresetSnapshot (Join-Path $LauncherRoot 'bin/presets/launcher/Series S.ini')
+            Assert-Equal $true ($seriesS.Lines -ccontains 'launcher.host_ray_tracing = off')
+            Assert-Equal 'profile' (Read-TestOptions $optsIni).Values['host_ray_tracing']
+            Assert-Equal $true ($launcher.Extent.Text.Contains("Add-Choice 'host_ray_tracing'"))
+        } finally {
+            [Environment]::SetEnvironmentVariable('SUSPECT_RT', $previousHostRt)
+        }
+    }
+
     Test-Case 'only depth of field moves out of the hidden Game controls' {
         $text = $launcher.Extent.Text
         $game = $text.IndexOf("New-Page 'Game'")

@@ -68,7 +68,7 @@ Open **Windows PowerShell as Administrator** and run **one** line (replace the p
 | **8–10 GB** (RTX 3070, 3070 Ti, 3080 10GB, 4060 Ti 8GB, RX 6650 XT) | **`series-s.cmd`** | `vram_limit = 80` (set by profile); leave `stream_budget = default` for the card-aware auto budget | DLSS/FSR Quality or Balanced, Frame Gen 2x, Texture Detail Default |
 | **6 GB** (RTX 2060, 3060 Laptop, 4050 Laptop — *tight!*) | **`series-s.cmd`** | `stream_budget = 1500` | DLSS Performance, Texture Detail -2, close browsers/overlays |
 
-The Series S profile's 80% VRAM cap gives the driver and desktop headroom; adaptive streaming sheds distant texture bands first under pressure. It keeps people and people-prop textures at Ultra, with high texture streaming, hair, and fur settings. Use the F9 memory readout and `play.log` to check the budget and streaming-pressure messages during a repeatable drive through the same area.
+The Series S profile's 80% VRAM cap gives the driver and desktop headroom; adaptive streaming sheds distant texture bands first under pressure. It keeps people and people-prop textures at Ultra, with high texture streaming, hair, and fur settings. It also defaults **Host ray tracing** to Off to reduce GPU work; choose **Game → Ray tracing → Host ray tracing → Hardware** in the launcher to restore it. Off removes host ray-traced effects, not just the experimental RT tuning. Use the F9 memory readout and `play.log` to check the budget and streaming-pressure messages during a repeatable drive through the same area.
 
 On AMD Zen 5 the launcher selects `bin\suspect-classic-znver5.exe`. On other supported x86-64-v3 CPUs it selects `bin\suspect-classic.exe`. Set `SUSPECT_CPU_VARIANT` in `env.ini` to override it.
 
