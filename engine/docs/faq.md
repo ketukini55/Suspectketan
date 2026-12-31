@@ -48,12 +48,12 @@ Download and extract the `victory-suspect-v0.6.0-universal.zip` release asset. O
 
 ---
 
-### 6. Why does my game crash after 5–10 minutes on an 8 GB GPU (e.g., RTX 3070 Laptop / 4060), or have random frame drops while driving?
+### 6. Why does my game crash after 5–10 minutes on an 8 GB GPU, or have random frame drops while driving?
 - **Crashes after 5–10 minutes:**
-  1. Verify the NVIDIA shader heap (`0x001ABC0F`) is actually applied to **`suspect-classic.exe`** (`& "C:\path\to\Suspect\bin\suspect-classic.exe" nv-profile` should say `1024 MiB` or `2048 MiB`, not `512 MiB`).
-  2. Open `Suspect\options.ini` and set **`stream_budget = 2000`** (or `2200`) so streamed textures don't exceed 8 GB VRAM as you drive across the map.
-  3. Press **`F10`** in-game and set **Texture Detail** to **`-1`** if VRAM still hits 100%.
-  4. On 16 GB RAM PCs, make sure your Windows **Pagefile (Virtual Memory)** is enabled on an SSD (System Managed or 16–32 GB).
+  1. **NVIDIA only:** verify the shader heap (`0x001ABC0F`) is applied to **`suspect-classic.exe`** (`nv-profile` should say `1024 MiB` or `2048 MiB`, not `512 MiB`).
+  2. Select the **Series S** profile: it sets `vram_limit = 80` and leaves `stream_budget` on the adapter-aware automatic budget. The cap reserves VRAM for the driver/desktop and the engine evicts unused caches before reducing streamed detail.
+  3. Keep **Texture Detail** at **Default** initially; streaming pressure sheds far texture bands before near ones, and the profile retains Ultra people/people-prop texture limits plus high hair/fur settings.
+  4. If the F9 memory readout still shows sustained pressure, close GPU-heavy overlays/apps, keep `stream_budget = default` (remove any larger override), and use `play.log` WDDM-budget/trim messages to identify the active path. Do not treat system RAM as substitute VRAM; paging over PCIe causes severe stutter.
 - **Stutters / frame drops in new areas:**
   - Keep the runtime and `cache-v06\` on an SSD. The shader and pipeline packs are `shaders.data`, `shaders.index`, `blobs.data` and `blobs.index`. Leave older `cache-w5-experimental\` data behind when upgrading.
   - Under **Performance → Memory mode** in the desktop launcher, **Auto** uses full prewarming and tiers memory use. **Low RAM** warms essential pipelines and trims caches when system RAM is tight.
